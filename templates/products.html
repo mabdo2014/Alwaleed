@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang=='ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ shop_name }} - {{ t("products") }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="p-4">
+    <div class="container">
+
+```
+    <!-- زر الرجوع إلى الشاشة الرئيسية -->
+    <a href="/?lang={{ lang }}" class="btn btn-outline-secondary mb-3">
+        ← {{ t('back_to_home') if t is defined else 'العودة للرئيسية' }}
+    </a>
+
+    <h1>{{ t("products") }}</h1>
+
+    <a href="{{ url_for('add_product', lang=lang) }}" class="btn btn-success mb-3">
+        {{ t("add_product") }}
+    </a>
+
+    <!-- زر الاستيراد -->
+    <form action="{{ url_for('import_excel', lang=lang) }}"
+          method="post"
+          enctype="multipart/form-data"
+          class="mb-3">
+        <input type="file" name="file" required>
+        <button class="btn btn-primary">
+            {{ t("import_excel") }}
+        </button>
+    </form>
+<div class="mb-3 position-relative">
+
+    <input
+        type="text"
+        id="productSearch"
+        class="form-control"
+        placeholder="ابحث باسم المنتج أو SKU"
+        autocomplete="off"
+    >
+
+    <div id="productResults"
+         class="list-group position-absolute w-100 shadow"
+         style="z-index:999;">
+    </div>
+
+</div>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>{{ t("sku") }}</th>
+                <th>{{ t("name") }}</th>
+                <th>{{ t("category") }}</th>
+                <th>{{ t("price") }}</th>
+                <th>{{ t("status") }}</th> <!-- ✅ جديد -->
+                <th>{{ t("actions") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ p["sku"] }}</td>
+                <td>{{ p["name"] }}</td>
+                <td>{{ p["category"] }}</td>
+                <td>{{ p["price"] }}</td>
+
+                <!-- ✅ عرض الحالة -->
+                <td>
+                    {% if p["status"] == "active" %}
+                        <span class="badge bg-success">نشط</span>
+                    {% else %}
+                        <span class="badge bg-secondary">غير نشط</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="{{ url_for('edit_product', pid=p['id'], lang=lang) }}"
+                       class="btn btn-warning btn-sm">
+                        {{ t("edit") }}
+                    </a>
+
+                    <form action="{{ url_for('delete_product', pid=p['id'], lang=lang) }}"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('{{ t('confirm_delete') }}')">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            {{ t("delete") }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+```
+<script>
+
+const searchInput = document.getElementById("productSearch");
+const resultsBox = document.getElementById("productResults");
+
+searchInput.addEventListener("keyup", function() {
+
+    let q = this.value.trim();
+
+    if(q.length < 2){
+        resultsBox.innerHTML = "";
+        return;
+    }
+
+    fetch("/search_products?q=" + encodeURIComponent(q))
+    .then(res => res.json())
+    .then(data => {
+
+        resultsBox.innerHTML = "";
+
+        data.forEach(item => {
+
+            resultsBox.innerHTML += `
+                <a href="/products?search=${encodeURIComponent(item.sku)}"
+                   class="list-group-item list-group-item-action">
+                    ${item.sku} - ${item.name}
+                </a>
+            `;
+
+        });
+
+    });
+
+});
+
+</script>
+</body>
+</html>

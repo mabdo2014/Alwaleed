@@ -1,0 +1,44 @@
+I:\accountat System\
+│
+├── app.py                ← الملف الرئيسي لتشغيل المشروع
+├── database.py           ← التعامل مع قاعدة البيانات
+├── translations.py       ← دعم الترجمة
+├── shop.db               ← قاعدة البيانات الأساسية
+├── requirements.txt      ← مكتبات بايثون المطلوبة
+│
+├── templates\            ← واجهة HTML
+│   ├── index.html
+│   ├── cart.html
+│   ├── invoice.html
+│   ├── edit_product.html
+│   ├── bulk_products.html
+│   ├── import_preview.html
+│   ├── preview_products.html
+│   ├── pdf_template.html
+│
+├── translations\         ← ملفات الترجمة
+│   ├── en.json
+│   ├── ar.json
+│
+├── reset_db.py           ← (اختياري) لإعادة إنشاء قاعدة البيانات
+├── Run.bat               ← (اختياري) لتشغيل المشروع بضغطة
+└── هيكل البرنامج.txt      ← (اختياري) للشرح
+
+
+التحديث الجديد..
+shop_pos/
+│
+├─ app.py
+├─ shop.db
+├─ templates/
+│   ├─ dashboard.html
+│   ├─ products.html
+│   ├─ sales.html
+│   ├─ pos.html
+│   ├─ invoice.html
+│   ├─ preview_products.html
+├─ translations/
+│   ├─ ar.json
+│   └─ en.json
+└─ static/
+    └─ (يمكن وضع أي ملفات CSS/JS إضافية هنا)

@@ -1,0 +1,9 @@
+========================================= 
+تشغيل تطبيق POS - Tue 06/23/2026  9:52:14.08 
+========================================= 
+تحديث pip... 
+Requirement already satisfied: pip in C:\Users\mabdu\AppData\Local\Programs\Python\Python313\Lib\site-packages (26.1.2)
+المكتبة flask مثبتة بالفعل 
+المكتبة pandas مثبتة بالفعل 
+المكتبة openpyxl مثبتة بالفعل 
+تشغيل التطبيق Flask... 

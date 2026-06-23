@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ shop_name }} - {{ t('add_products') }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; direction: {{ 'rtl' if lang=='ar' else 'ltr' }}; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+        input { width: 100%; box-sizing: border-box; text-align: center; }
+        button { padding: 10px 20px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>{{ shop_name }}</h2>
+    <h3>{{ t('add_products') }}</h3>
+
+    <form method="POST" action="{{ url_for('bulk_add_products') }}">
+        <table id="products-table">
+            <thead>
+                <tr>
+                    <th>{{ t('serial') }}</th>
+                    <th>{{ t('sku') }}</th>
+                    <th>{{ t('product_name') }}</th>
+                    <th>{{ t('category') }}</th>
+                    <th>{{ t('price_yer') }}</th>
+                    <th>{{ t('quantity') }}</th>
+                    <th>{{ t('actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td><input type="text" name="sku_0" required></td>
+                    <td><input type="text" name="name_0" required></td>
+                    <td><input type="text" name="category_0"></td>
+                    <td><input type="number" name="price_0" step="0.01" required></td>
+                    <td><input type="number" name="quantity_0" min="0" required></td>
+                    <td><button type="button" onclick="removeRow(this)">-</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" onclick="addRow()">+ {{ t('add_row') }}</button>
+        <button type="submit">{{ t('save_products') }}</button>
+    </form>
+
+    <script>
+        let rowIndex = 1;
+
+        function addRow() {
+            const table = document.getElementById("products-table").getElementsByTagName('tbody')[0];
+            const row = table.insertRow();
+            row.innerHTML = `
+                <td>${rowIndex + 1}</td>
+                <td><input type="text" name="sku_${rowIndex}" required></td>
+                <td><input type="text" name="name_${rowIndex}" required></td>
+                <td><input type="text" name="category_${rowIndex}"></td>
+                <td><input type="number" name="price_${rowIndex}" step="0.01" required></td>
+                <td><input type="number" name="quantity_${rowIndex}" min="0" required></td>
+                <td><button type="button" onclick="removeRow(this)">-</button></td>
+            `;
+            rowIndex++;
+        }
+
+        function removeRow(btn) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+            updateSerials();
+        }
+
+        function updateSerials() {
+            const rows = document.querySelectorAll("#products-table tbody tr");
+            rows.forEach((row, index) => {
+                row.cells[0].innerText = index + 1;
+            });
+            rowIndex = rows.length;
+        }
+    </script>
+</body>
+</html>

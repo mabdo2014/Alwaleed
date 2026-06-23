@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang=='ar' else 'ltr' }}">
+<head>
+<!-- زر تسجيل الخروج -->
+<div style="position: fixed; top: 20px; left: 20px; z-index: 1000;">
+    <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm"
+       onclick="return confirm('هل تريد تسجيل الخروج؟');">
+        تسجيل الخروج
+    </a>
+</div>
+
+    <meta charset="UTF-8">
+    <title>{{ shop_name }} - {{ t('pos') }}</title>
+
+    <!-- تحميل Bootstrap المناسب -->
+    {% if lang == 'ar' %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    {% else %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    {% endif %}
+
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            text-align: {{ 'right' if lang=='ar' else 'left' }};
+        }
+
+        h1, h3, h4, h5 {
+            text-align: center;
+        }
+
+        .cart-table td, .cart-table th {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* زر الرجوع */
+        .back-home {
+            position: fixed;
+            top: 20px;
+            {{ 'right' if lang=='ar' else 'left' }}: 20px;
+        }
+
+        /* تغيير اللغة */
+        .lang-switch {
+            position: fixed;
+            top: 20px;
+            {{ 'left' if lang=='ar' else 'right' }}: 20px;
+        }
+
+        /* محاذاة إدخالات البحث */
+        .input-group {
+            direction: {{ 'rtl' if lang=='ar' else 'ltr' }};
+        }
+
+        input, select, textarea, button {
+            text-align: {{ 'right' if lang=='ar' else 'left' }};
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- زر الرجوع إلى الرئيسية -->
+    <div class="back-home">
+        <a href="/?lang={{ lang }}" class="btn btn-sm btn-outline-secondary">
+            ← {{ t('back_to_home') if t is defined else 'الرئيسية' }}
+        </a>
+    </div>
+
+    <!-- عنوان الصفحة -->
+    <h1>{{ shop_name }} - {{ t('pos') }}</h1>
+
+    <!-- بحث عن المنتج -->
+    <form method="POST" class="mb-4">
+        <div class="input-group">
+            <input type="text"
+                   name="query"
+                   class="form-control"
+                   placeholder="{{ t('enter_sku_or_name') }}"
+                   required>
+            <button class="btn btn-primary" type="submit">
+                {{ t('search') }}
+            </button>
+        </div>
+    </form>
+
+    <!-- عرض المنتج إذا وجد -->
+    {% if product %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">{{ product['name'] }}</h5>
+            <p>
+                {{ t('sku') }}: {{ product['sku'] }} |
+                {{ t('price') }}: {{ product['price'] }} |
+                {{ t('available') }}: {{ product['quantity'] }}
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('pos_add_to_cart', pid=product['id']) }}">
+                <input type="number"
+                       name="quantity"
+                       value="1"
+                       min="1"
+                       max="{{ product['quantity'] }}"
+                       class="form-control mb-2">
+                <button type="submit" class="btn btn-success">
+                    {{ t('add_to_cart') }}
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- سلة المشتريات -->
+    <h3>{{ t('cart') }}</h3>
+
+    <table class="table table-bordered cart-table">
+        <thead>
+            <tr>
+                <th>{{ t('name') }}</th>
+                <th>{{ t('quantity') }}</th>
+                <th>{{ t('price') }}</th>
+                <th>{{ t('total') }}</th>
+                <th>{{ t('actions') }}</th> <!-- عمود الإجراءات -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.price }}</td>
+                <td>{{ item.total }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('pos_remove_from_cart', pid=item.id) }}">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            {{ t('remove') }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4>{{ t('grand_total') }}: {{ cart_total }}</h4>
+
+    <!-- زر الدفع -->
+    <form method="POST" action="{{ url_for('pos_checkout') }}">
+        <button type="submit" class="btn btn-primary">
+            {{ t('checkout') }}
+        </button>
+    </form>
+
+</body>
+</html>

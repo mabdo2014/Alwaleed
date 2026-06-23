@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة المصروفات</title>
+
+    <style>
+        body{
+            font-family: Tahoma, Arial, sans-serif;
+            background:#f5f6fa;
+            margin:0;
+            padding:30px;
+            direction: rtl;
+            text-align:right;
+        }
+
+        .container{
+            max-width:900px;
+            margin:auto;
+            background:white;
+            padding:25px;
+            border-radius:12px;
+            box-shadow:0 0 15px rgba(0,0,0,0.08);
+        }
+
+        h2{
+            color:#2c3e50;
+            margin-bottom:25px;
+            border-bottom:2px solid #eee;
+            padding-bottom:10px;
+        }
+
+        .form-box{
+            display:flex;
+            gap:10px;
+            margin-bottom:25px;
+            flex-wrap:wrap;
+        }
+
+        input{
+            flex:1;
+            min-width:200px;
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:8px;
+            font-size:16px;
+        }
+
+        button{
+            background:#27ae60;
+            color:white;
+            border:none;
+            padding:12px 25px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        button:hover{
+            background:#219150;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+            background:white;
+        }
+
+        th{
+            background:#34495e;
+            color:white;
+            padding:12px;
+        }
+
+        td{
+            padding:12px;
+            border-bottom:1px solid #ddd;
+        }
+
+        tr:hover{
+            background:#f8f9fa;
+        }
+
+        .empty{
+            text-align:center;
+            color:gray;
+            padding:20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <a href="/?lang={{ lang }}" class="btn btn-outline-secondary mb-3">
+        ← العودة للرئيسية
+    </a>
+
+    <h2>💰 إدارة المصروفات</h2>
+
+    <form method="POST" class="form-box">
+        <input name="description" placeholder="وصف المصروف" required>
+        <input name="amount" type="number" step="0.01" placeholder="المبلغ" required>
+        <button type="submit">إضافة</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>التاريخ</th>
+                <th>الوصف</th>
+                <th>المبلغ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in expenses %}
+            <tr>
+                <td>{{ e.date }}</td>
+                <td>{{ e.description }}</td>
+                <td>{{ e.amount }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="empty">لا توجد مصروفات</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

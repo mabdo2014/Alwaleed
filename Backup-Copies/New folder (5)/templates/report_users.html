@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang=='ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ shop_name }} - تقرير المستخدمين</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; background: #f2f2f2; padding: 20px; text-align: {{ 'right' if lang=='ar' else 'left' }}; }
+        h1 { text-align: center; margin-bottom: 30px; }
+        .back-home { margin-bottom: 20px; text-align: {{ 'right' if lang=='ar' else 'left' }}; }
+        .table th, .table td { text-align: {{ 'right' if lang=='ar' else 'left' }}; }
+        .table-responsive { overflow-x: auto; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+
+    <div class="back-home">
+        <a href="{{ url_for('reports_dashboard') }}" class="btn btn-secondary">← {{ t('back_to_home') }}</a>
+    </div>
+
+    <h1>{{ shop_name }} - تقرير المستخدمين</h1>
+
+    <div class="table-responsive">
+        {% if users %}
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th>رقم المستخدم</th>
+                <th>اسم المستخدم</th>
+                <th>الدور</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user['id'] }}</td>
+                <td>{{ user['username'] }}</td>
+                <td>{{ user['role'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+        {% else %}
+        <p>لا توجد بيانات مستخدمين.</p>
+        {% endif %}
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

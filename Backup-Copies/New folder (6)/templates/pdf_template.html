@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<style>
+table { border-collapse: collapse; width: 100%; }
+table, th, td { border: 1px solid #000; }
+th, td { padding: 5px; text-align: center; }
+</style>
+</head>
+<body>
+<h2>تقرير المبيعات</h2>
+<table>
+<tr>
+<th>المنتج</th>
+<th>الكمية المباعة</th>
+<th>السعر</th>
+<th>الإجمالي</th>
+<th>التاريخ</th>
+</tr>
+{% for s in sales %}
+<tr>
+<td>{{ s['name'] }}</td>
+<td>{{ s['quantity'] }}</td>
+<td>{{ s['price'] }}</td>
+<td>{{ s['total'] }}</td>
+<td>{{ s['date'] }}</td>
+</tr>
+{% endfor %}
+</table>
+</body>
+</html>

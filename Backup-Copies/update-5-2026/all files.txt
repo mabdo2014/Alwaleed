@@ -1,0 +1,17 @@
+templates\pos.html
+templates\sales.html
+templates\products.html
+templates\reports_dashboard.html
+templates\invoice.html
+templates\dashboard.html
+templates\report_products.html
+templates\report_sales.html
+templates\preview_products.html
+templates\edit_product.html
+templates\add_product.html
+templates\index.html
+templates\cart.html
+templates\bulk_products.html
+templates\import_preview.html
+templates\pdf_template.html
+accountat System\app.py

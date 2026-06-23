@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ shop_name }}</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background-color: #f5f7fa;
+            overflow-x: hidden;
+            direction: rtl;
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            right: 0;
+            background: #1f2937;
+            padding-top: 20px;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .sidebar.hidden {
+            right: -240px;
+        }
+
+        .sidebar h4 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #ddd;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: #374151;
+            color: #fff;
+        }
+
+        /* ===== Main ===== */
+        .main {
+            margin-right: 240px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        .main.full {
+            margin-right: 0;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .logout-btn {
+            position: absolute;
+            left: 0;
+            top: 0;
+            margin: 10px;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            margin: 10px;
+        }
+
+        /* ===== Cards ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .dashboard-card {
+            border: none;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+        }
+
+        a { text-decoration: none; }
+
+        /* ===== Stats ===== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="sidebar" id="sidebar">
+    <h4>{{ shop_name }}</h4>
+
+    <a href="{{ url_for('pos') }}">نقطة البيع</a>
+    <a href="{{ url_for('sales') }}">المبيعات</a>
+    <a href="{{ url_for('inventory') }}">المخزون</a>
+    <a href="{{ url_for('products') }}">المنتجات</a>
+    <a href="{{ url_for('purchases') }}">المشتريات</a>
+    <a href="{{ url_for('expenses') }}">المصروفات</a>
+    <a href="{{ url_for('reports_dashboard') }}">التقارير</a>
+    <a href="{{ url_for('users') }}">المستخدمين</a>
+    <a href="{{ url_for('change_password') }}">تغيير كلمة المرور</a>
+</div>
+
+<!-- ================= MAIN ================= -->
+<div class="main" id="main">
+
+    <div class="header">
+
+        <!-- زر تسجيل الخروج (يسار) -->
+        <a href="{{ url_for('logout') }}"
+           class="btn btn-danger btn-sm logout-btn"
+           onclick="return confirm('هل تريد تسجيل الخروج؟');">
+            تسجيل الخروج
+        </a>
+
+        <!-- زر إظهار/إخفاء القائمة -->
+        <button class="btn btn-dark btn-sm toggle-btn" onclick="toggleSidebar()">
+            ☰
+        </button>
+
+        <h2>{{ shop_name }}</h2>
+    </div>
+
+    <!-- ================= STATISTICS ================= -->
+    <div class="stats">
+        <div class="stat-box">📊 المبيعات اليوم</div>
+        <div class="stat-box">💰 الأرباح</div>
+        <div class="stat-box">📦 المنتجات</div>
+        <div class="stat-box">⚠️ منخفض المخزون</div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div class="card-grid">
+
+        <a href="{{ url_for('pos') }}"><div class="dashboard-card bg-primary text-white">نقطة البيع</div></a>
+        <a href="{{ url_for('sales') }}"><div class="dashboard-card bg-danger text-white">المبيعات</div></a>
+        <a href="{{ url_for('inventory') }}"><div class="dashboard-card bg-info text-white">المخزون</div></a>
+        <a href="{{ url_for('products') }}"><div class="dashboard-card bg-warning text-dark">المنتجات</div></a>
+        <a href="{{ url_for('purchases') }}"><div class="dashboard-card bg-success text-white">المشتريات</div></a>
+        <a href="{{ url_for('expenses') }}"><div class="dashboard-card bg-danger text-white">المصروفات</div></a>
+        <a href="{{ url_for('reports_dashboard') }}"><div class="dashboard-card bg-secondary text-white">التقارير</div></a>
+        <a href="{{ url_for('users') }}"><div class="dashboard-card bg-dark text-white">المستخدمين</div></a>
+        <a href="{{ url_for('change_password') }}"><div class="dashboard-card bg-dark text-white">تغيير كلمة المرور</div></a>
+
+    </div>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('hidden');
+    document.getElementById('main').classList.toggle('full');
+}
+</script>
+
+</body>
+</html>

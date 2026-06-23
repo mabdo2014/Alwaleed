@@ -1,0 +1,9 @@
+<form method="POST">
+    <input type="text" name="username" placeholder="{{ t('username') }}" required>
+    <input type="password" name="password" placeholder="{{ t('password') }}" required>
+    <select name="role">
+        <option value="seller">{{ t('seller') }}</option>
+        <option value="admin">{{ t('admin') }}</option>
+    </select>
+    <button type="submit">{{ t('add_user') }}</button>
+</form>

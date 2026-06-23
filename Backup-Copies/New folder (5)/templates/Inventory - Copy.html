@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang=='ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ shop_name }} - {{ t("inventory") }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="p-4">
+<div class="container">
+
+    <!-- زر الرجوع -->
+    <a href="/?lang={{ lang }}" class="btn btn-outline-secondary mb-3">
+        ← {{ t('back_to_home') if t is defined else 'العودة للرئيسية' }}
+    </a>
+
+    <h1>{{ t("inventory") }}</h1>
+
+    <!-- زر استلام بضاعة (إضافة كمية) -->
+    <a href="{{ url_for('add_stock', lang=lang) }}" class="btn btn-success mb-3">
+    {{ t("add_stock") if t is defined else "إضافة مخزون" }}
+    </a>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>{{ t("name") }}</th>
+                <th>{{ t("category") }}</th>
+                <th>{{ t("price") }}</th>
+                <th>{{ t("quantity") }}</th>
+                <th>{{ t("status") }}</th>
+            </tr>
+        </thead>
+
+        <tbody>
+ 
+{% for p in items %}
+
+    {% if p["quantity"] == 0 %}
+        <tr class="table-danger">
+    {% elif p["quantity"] <= 5 %}
+        <tr class="table-warning">
+    {% else %}
+        <tr>
+    {% endif %}
+
+        <td>{{ p["sku"] }}</td>
+        <td>{{ p["name"] }}</td>
+        <td>{{ p["category"] }}</td>
+        <td>{{ p["price"] }}</td>
+
+        <td>
+            {% if p["quantity"] == 0 %}
+                <span class="badge bg-danger">
+                    نفد المخزون
+                </span>
+            {% elif p["quantity"] <= 5 %}
+                <span class="badge bg-warning text-dark">
+                    {{ p["quantity"] }}
+                </span>
+            {% else %}
+                <span class="badge bg-primary">
+                    {{ p["quantity"] }}
+                </span>
+            {% endif %}
+        </td>
+
+        <td>
+            {% if p["status"] == "active" %}
+                <span class="badge bg-success">نشط</span>
+            {% else %}
+                <span class="badge bg-secondary">غير نشط</span>
+            {% endif %}
+        </td>
+
+    </tr>
+
+{% endfor %}
+
+</tbody>
+
+    </table>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+الخطوة 2️⃣: تحميل Python 3.12
+
+افتح الرابط التالي:
+👉 Python 3.12.12 Windows 64-bit
+
+حمل الملف:
+
+Windows installer (64-bit)
+
+الخطوة 3️⃣: تثبيت Python 3.12
+
+شغل الملف
+
+مهم جدًا: ضع علامة ✅ على
+
+Add Python to PATH
+
+
+اضغط Install Now
+
+انتظر حتى يكتمل التثبيت
+
+أغلق نافذة التثبيت
+
+الخطوة 4️⃣: التحقق من التثبيت
+
+افتح CMD جديد
+
+اكتب:
+
+python --version
+
+
+يجب أن يظهر: Python 3.12.x
+
+تحقق من pip:
+
+python -m pip --version
+
+الخطوة 5️⃣: تثبيت مكتبات المشروع
+
+انتقل إلى مجلد مشروعك:
+
+cd C:\Users\IT\Downloads\Update2-Accountant System-13-1-2026\Update2-Accountant System-13-1-2026
+
+
+نفّذ:
+
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+
+هذا سيثبت كل المكتبات: Flask – pandas – openpyxl – xhtml2pdf بدون مشاكل.
+
+الخطوة 6️⃣: تشغيل المشروع
+
+بعد تثبيت المكتبات:
+
+python app.py
+
+
+أو إذا يستخدم Flask run:
+
+flask run
+
+تمام، هذا الخطأ الآن مختلف وواضح جدًا:
+
+ValueError: numpy.dtype size changed, may indicate binary incompatibility.
+
+
+🔹 المعنى:
+
+المشكلة ليست في كودك، لكنها توافق النسخ بين numpy وpandas.
+
+غالبًا pandas 2.1.1 يحتاج نسخة معينة من numpy، وبيثون 3.12 تسبب أن pip جلب نسخة غير متوافقة من numpy.
+
+✅ الحل الاحترافي خطوة بخطوة
+الخطوة 1️⃣ إزالة النسخ الحالية من numpy و pandas
+
+في CMD نفّذ:
+
+python -m pip uninstall -y numpy pandas
+
+
+هذا يزيل النسخ القديمة أو الغير متوافقة.
+
+الخطوة 2️⃣ تثبيت النسخ المتوافقة معًا
+
+نفّذ الأمر التالي:
+
+python -m pip install numpy==1.26.0 pandas==2.1.1
+
+
+النسخ المحددة متوافقة مع Python 3.12 و pandas 2.1.1
+
+الخطوة 3️⃣ تأكيد التثبيت
+python -c "import numpy; import pandas; print(numpy.__version__, pandas.__version__)"
+
+
+يجب أن يظهر:
+
+1.26.0 2.1.1
+
+الخطوة 4️⃣ إعادة تشغيل البرنامج
+python app.py

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ shop_name }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { padding: 20px; background-color: #f8f9fa; }
+.table th, .table td { vertical-align: middle; text-align: center; }
+.language-btn { margin-inline-start: 10px; }
+.badge-counter { font-size: .8rem; }
+.header-title { 
+  background: linear-gradient(45deg, #0d6efd, #198754);
+  color: white; 
+  padding: 20px; 
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 30px;
+}
+</style>
+</head>
+<body dir="{{ 'rtl' if lang=='ar' else 'ltr' }}">
+<div class="container">
+
+<!-- 1. إسم المحل -->
+<div class="header-title">
+  <h1 class="h3 mb-0">{{ shop_name }}</h1>
+</div>
+
+<!-- 2. إضافة منتج -->
+<div class="card mb-4">
+  <div class="card-header"><h2 class="h5 m-0">{{ t('add_product') }}</h2></div>
+  <div class="card-body">
+    <form method="post" action="/add_product?lang={{lang}}" class="row g-3">
+      <div class="col-md-2"><input type="text" name="sku" placeholder="{{ t('product_sku') }}" class="form-control" required></div>
+      <div class="col-md-3"><input type="text" name="name" placeholder="{{ t('product_name') }}" class="form-control" required></div>
+      <div class="col-md-2"><input type="text" name="category" placeholder="{{ t('category') }}" class="form-control" required></div>
+      <div class="col-md-2"><input type="number" step="0.01" name="price" placeholder="{{ t('price') }}" class="form-control" required></div>
+      <div class="col-md-2"><input type="number" name="quantity" placeholder="{{ t('available') }}" class="form-control" required></div>
+      <div class="col-md-1"><button type="submit" class="btn btn-primary w-100">{{ t('add_button') }}</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- 3. تحميل وتصدير المنتجات -->
+<div class="card mb-4">
+  <div class="card-header"><h2 class="h5 m-0">{{ t('products_list_options') }}</h2></div>
+  <div class="card-body d-flex justify-content-between">
+    <!-- استيراد -->
+    <form method="post" action="/import/excel?lang={{lang}}" enctype="multipart/form-data" class="d-flex align-items-center">
+      <input type="file" name="file" accept=".xlsx" required class="form-control me-2" style="width:auto;">
+      <button type="submit" class="btn btn-outline-primary">{{ t('import_excel') }}</button>
+    </form>
+    <!-- تصدير -->
+    <a href="/export/excel" class="btn btn-outline-success">{{ t('export_products_excel') }}</a>
+  </div>
+</div>
+
+<!-- 4. قائمة المنتجات -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h2 class="h5 m-0">{{ t('products_list') }}</h2>
+    <form class="d-flex" method="get" action="/">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <input type="text" name="q" class="form-control me-2" placeholder="{{ t('product_name') }}">
+      <button type="submit" class="btn btn-outline-secondary">🔍</button>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>{{ t('product_sku') }}</th>
+          <th>{{ t('product_name') }}</th>
+          <th>{{ t('category') }}</th>
+          <th>{{ t('price') }}</th>
+          <th>{{ t('available') }}</th>
+          <th>{{ t('add_to_cart') }}</th>
+          <th>{{ t('edit') }}</th>
+          <th>{{ t('delete') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr class="{% if p['quantity']|int <= 2 %}table-warning{% endif %}">
+          <td>{{ p['sku'] }}</td>
+          <td>{{ p['name'] }}</td>
+          <td>{{ p['category'] }}</td>
+          <td>{{ "%.2f"|format(p['price']) }}</td>
+          <td>{{ p['quantity'] }}</td>
+          <td>
+            {% if p['quantity']>0 %}
+            <form method="post" action="/add_to_cart/{{ p['id'] }}" class="d-flex justify-content-center">
+              <input type="number" name="quantity" min="1" max="{{ p['quantity'] }}" value="1"
+                     required class="form-control form-control-sm me-2" style="width:80px;">
+              <button type="submit" class="btn btn-success btn-sm">{{ t('add_to_cart_btn') }}</button>
+            </form>
+            {% else %}
+            <span class="text-danger">{{ t('out_of_stock') }}</span>
+            {% endif %}
+          </td>
+          <td><a href="/edit_product/{{ p['id'] }}?lang={{lang}}" class="btn btn-warning btn-sm">✏️</a></td>
+          <td><a href="/delete_product/{{ p['id'] }}?lang={{lang}}" class="btn btn-danger btn-sm">{{ t('delete') }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 5. عربة التسوق -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h2 class="h5 m-0">🛒 {{ t('cart') }}</h2>
+    {% if cart_total %}
+      <span class="badge bg-success">{{ "%.2f"|format(cart_total) }}</span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <a href="/cart?lang={{lang}}" class="btn btn-outline-success">{{ t('go_to_cart') }}</a>
+  </div>
+</div>
+
+<!-- 6. المبيعات -->
+<div class="card mb-4">
+  <div class="card-header"><h2 class="h5 m-0">{{ t('sales_list') }}</h2></div>
+  <div class="card-body p-0">
+    <p class="m-3">{{ t('total_sales') }}: <strong>{{ "%.2f"|format(total_sales) }}</strong></p>
+    <table class="table table-striped mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>{{ t('date') }}</th>
+          <th>{{ t('total') }}</th>
+          <th>🧾</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td>{{ inv['id'] }}</td>
+          <td>{{ inv['date'] }}</td>
+          <td>{{ "%.2f"|format(inv['total']) }}</td>
+          <td><a href="/invoice/{{ inv['id'] }}?lang={{lang }}" target="_blank" class="btn btn-info btn-sm">{{ t('print_invoice') }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 7. تصدير المبيعات -->
+<div class="card mb-4">
+  <div class="card-header"><h2 class="h5 m-0">{{ t('export_sales_excel') }}</h2></div>
+  <div class="card-body">
+    <form method="get" action="/export/sales" class="row g-3">
+      <div class="col-md-4">
+        <input type="date" name="start_date" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <input type="date" name="end_date" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-success w-100">{{ t('export_sales_excel') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
