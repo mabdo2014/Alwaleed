@@ -894,18 +894,71 @@ def invoice(invoice_id):
 @app.route("/invoice/return/<int:invoice_id>")
 @login_required("admin")
 def return_invoice(invoice_id):
+
     conn = get_db()
     c = conn.cursor()
 
-    # تحديث حالة الفاتورة إلى "returned"
-    c.execute("UPDATE invoices SET status='returned' WHERE id=?", (invoice_id,))
+    # التحقق أن الفاتورة ليست مرتجعة مسبقاً
+    c.execute(
+        "SELECT status FROM invoices WHERE id=?",
+        (invoice_id,)
+    )
+
+    invoice = c.fetchone()
+
+    if not invoice:
+        flash("الفاتورة غير موجودة")
+        conn.close()
+        return redirect(url_for("sales"))
+
+    if invoice["status"] == "returned":
+        flash("تم إرجاع هذه الفاتورة مسبقاً")
+        conn.close()
+        return redirect(
+            url_for("print_invoice", invoice_id=invoice_id)
+        )
+
+    # جلب عناصر الفاتورة
+    c.execute("""
+        SELECT
+            ii.quantity,
+            p.sku
+        FROM invoice_items ii
+        JOIN products p
+            ON ii.product_id = p.id
+        WHERE ii.invoice_id = ?
+    """, (invoice_id,))
+
+    items = c.fetchall()
+
+    # إعادة الكميات للمخزون
+    for item in items:
+
+        c.execute("""
+            UPDATE stock
+            SET quantity = quantity + ?
+            WHERE sku = ?
+        """, (
+            item["quantity"],
+            item["sku"]
+        ))
+
+    # تحديث حالة الفاتورة
+    c.execute("""
+        UPDATE invoices
+        SET status='returned'
+        WHERE id=?
+    """, (invoice_id,))
 
     conn.commit()
     conn.close()
 
-    flash("تم إرجاع الفاتورة بنجاح")
+    flash("تم إرجاع الفاتورة وإعادة الكميات للمخزون")
 
-    return redirect(url_for("print_invoice", invoice_id=invoice_id))
+    return redirect(
+        url_for("print_invoice", invoice_id=invoice_id)
+    )
+
 @app.route("/add_item", methods=["GET", "POST"])
 @login_required("admin")
 def add_item():
@@ -958,18 +1011,23 @@ def manage_user(user_id):
         password = request.form.get("password")
 
         if user_id == 0:
-            # إضافة
             hashed = hashlib.sha256(password.encode()).hexdigest()
 
-            c.execute("""
-                INSERT INTO users (username, password, role)
-                VALUES (?, ?, ?)
-            """, (username, hashed, role))
+            try:
+                c.execute("""
+                    INSERT INTO users (username, password, role)
+                    VALUES (?, ?, ?)
+                """, (username, hashed, role))
+
+            except sqlite3.IntegrityError:
+                flash("اسم المستخدم موجود مسبقاً")
+                conn.close()
+                return redirect(url_for("manage_user", user_id=0))
 
         else:
-            # تعديل
             if password:
                 hashed = hashlib.sha256(password.encode()).hexdigest()
+
                 c.execute("""
                     UPDATE users
                     SET username=?, role=?, password=?
@@ -984,10 +1042,16 @@ def manage_user(user_id):
 
         conn.commit()
         conn.close()
+
         return redirect(url_for("users"))
 
     conn.close()
-    return render_template("manage_user.html", user=user, lang=get_lang())
+
+    return render_template(
+        "manage_user.html",
+        user=user,
+        lang=get_lang()
+    )
 
 @app.route("/api/products")
 @login_required()
